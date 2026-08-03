@@ -4,11 +4,11 @@ File manager widget with table view for displaying and managing files.
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QTableView, QHeaderView,
-    QMenu, QAction, QFileDialog, QMessageBox, QProgressBar, QLabel,
+    QMenu, QFileDialog, QMessageBox, QProgressBar, QLabel,
     QAbstractItemView, QLineEdit, QToolButton
 )
 from PyQt6.QtCore import Qt, QSortFilterProxyModel, QAbstractTableModel, pyqtSignal, QSize
-from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QIcon, QAction
 
 
 class FileTableModel(QAbstractTableModel):
