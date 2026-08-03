@@ -59,17 +59,22 @@ class SettingsDialog(QDialog):
         
         # Theme
         self.theme_combo = QComboBox()
-        self.theme_combo.addItems(["Dark", "Light"])
-        current_theme = self.config.get('theme', 'Dark')
-        self.theme_combo.setCurrentText(current_theme)
+        self.theme_combo.addItems(["dark", "light"])
+        current_theme = self.config.get('theme', 'dark')
+        self.theme_combo.setCurrentText(current_theme.lower())
         self.theme_combo.setMinimumHeight(40)
         form_layout.addRow("Theme:", self.theme_combo)
         
         # Language
         self.language_combo = QComboBox()
         self.language_combo.addItems(["Indonesian", "English"])
-        current_lang = self.config.get('language', 'Indonesian')
-        self.language_combo.setCurrentText(current_lang)
+        current_lang = self.config.get('language', 'id')
+        # Map language codes to display names
+        lang_map = {'id': 'Indonesian', 'en': 'English'}
+        display_lang = lang_map.get(current_lang, current_lang)
+        if display_lang not in ['Indonesian', 'English']:
+            display_lang = 'Indonesian'
+        self.language_combo.setCurrentText(display_lang)
         self.language_combo.setMinimumHeight(40)
         form_layout.addRow("Language:", self.language_combo)
         
@@ -154,8 +159,8 @@ class SettingsDialog(QDialog):
         settings = {
             'api_id': api_id,
             'api_hash': api_hash,
-            'theme': self.theme_combo.currentText(),
-            'language': self.language_combo.currentText(),
+            'theme': self.theme_combo.currentText().lower(),
+            'language': 'id' if self.language_combo.currentText() == 'Indonesian' else 'en',
             'download_folder': self.download_folder_input.text(),
             'auto_login': self.auto_login_check.isChecked(),
             'max_retry': self.max_retry_spin.value(),

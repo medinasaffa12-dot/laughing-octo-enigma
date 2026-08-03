@@ -223,10 +223,17 @@ class MainWindow(QMainWindow):
     
     def _show_settings(self):
         """Show settings dialog."""
-        dialog = SettingsDialog(self.config, self)
+        dialog = SettingsDialog(parent=self, config=self.config.get_all())
+        dialog.settings_saved.connect(self._on_settings_saved)
         if dialog.exec():
             # Apply settings changes
             self._set_theme(self.config.get_theme())
+    
+    def _on_settings_saved(self, settings: dict):
+        """Handle settings saved signal."""
+        # Save settings to config
+        for key, value in settings.items():
+            self.config.set_value(key, value)
     
     def _set_theme(self, theme: str):
         """Set application theme."""
