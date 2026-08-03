@@ -20,9 +20,8 @@ from ui.main_window import MainWindow
 
 def setup_application() -> QApplication:
     """Set up the Qt application."""
-    # Enable high DPI scaling before creating QApplication
-    QCoreApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
-    QCoreApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+    # Note: High DPI scaling is enabled by default in PyQt6
+    # AA_EnableHighDpiScaling and AA_UseHighDpiPixmaps are deprecated
     
     app = QApplication(sys.argv)
     
