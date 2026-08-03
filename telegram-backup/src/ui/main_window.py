@@ -4,19 +4,19 @@ Main window for Telegram Backup application.
 
 from PyQt6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QSplitter,
-    QStatusBar, QToolBar, QMenuBar, QMenu, QAction, QSystemTrayIcon,
+    QStatusBar, QToolBar, QMenuBar, QMenu, QSystemTrayIcon,
     QMessageBox, QFileDialog, QLabel, QFrame
 )
 from PyQt6.QtCore import Qt, QTimer, QSize
-from PyQt6.QtGui import QIcon, QActionGroup
+from PyQt6.QtGui import QIcon, QAction, QActionGroup
 
-from utils.config import Config
 from ui.login_dialog import LoginDialog
 from ui.file_manager import FileManagerWidget
 from ui.sidebar import SidebarWidget
 from ui.preview_panel import PreviewPanelWidget
 from ui.activity_log import ActivityLogWidget
 from ui.settings_dialog import SettingsDialog
+from utils.config import Config
 
 
 class MainWindow(QMainWindow):
