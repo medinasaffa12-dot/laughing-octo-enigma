@@ -4,9 +4,10 @@ Sidebar widget with folder tree and favorites.
 
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QTreeWidget, QTreeWidgetItem, QLabel,
-    QMenu, QAction, QLineEdit, QToolButton, QHBoxLayout, QMessageBox
+    QMenu, QLineEdit, QToolButton, QHBoxLayout, QMessageBox
 )
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QAction
 
 
 class SidebarWidget(QWidget):
