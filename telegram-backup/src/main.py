@@ -11,7 +11,7 @@ src_path = Path(__file__).parent / 'src'
 sys.path.insert(0, str(src_path))
 
 from PyQt6.QtWidgets import QApplication
-from PyQt6.QtCore import Qt, QTranslator, QLocale
+from PyQt6.QtCore import Qt, QCoreApplication
 from PyQt6.QtGui import QFont
 
 from utils.config import get_config
@@ -20,6 +20,10 @@ from ui.main_window import MainWindow
 
 def setup_application() -> QApplication:
     """Set up the Qt application."""
+    # Enable high DPI scaling before creating QApplication
+    QCoreApplication.setAttribute(Qt.AA_EnableHighDpiScaling)
+    QCoreApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
+    
     app = QApplication(sys.argv)
     
     # Set application info
@@ -30,11 +34,6 @@ def setup_application() -> QApplication:
     # Set default font
     font = QFont("Segoe UI", 10)
     app.setFont(font)
-    
-    # Enable high DPI scaling
-    app.setHighDpiScaleFactorRoundingPolicy(
-        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
-    )
     
     return app
 

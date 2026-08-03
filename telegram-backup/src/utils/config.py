@@ -273,6 +273,31 @@ class Config:
         """
         return self.config.copy()
     
+    def get_all(self) -> Dict[str, Any]:
+        """
+        Get all configuration values as dictionary.
+        Alias for to_dict() for compatibility.
+        
+        Returns:
+            Configuration dictionary.
+        """
+        return self.to_dict()
+    
+    def set_value(self, key: str, value: Any, save: bool = True) -> bool:
+        """
+        Set a single configuration value.
+        Alias for set() for compatibility.
+        
+        Args:
+            key: Configuration key.
+            value: Configuration value.
+            save: Whether to save immediately.
+            
+        Returns:
+            True if saved successfully, False otherwise.
+        """
+        return self.set(key, value, save)
+    
     def __getitem__(self, key: str) -> Any:
         """Get item using bracket notation."""
         return self.config[key]
