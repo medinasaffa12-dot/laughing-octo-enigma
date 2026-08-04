@@ -19,7 +19,8 @@ from telethon.utils import get_extension
 class TelegramClientWrapper:
     """Wrapper class for Telegram client operations."""
     
-    def __init__(self, api_id: int, api_hash: str, session_path: str):
+    # Signals (using simple callable pattern for PyQt compatibility)
+    def __init__(self, api_id: int, api_hash: str, session_path: str, config=None):
         """
         Initialize Telegram client wrapper.
         
@@ -27,20 +28,53 @@ class TelegramClientWrapper:
             api_id: Telegram API ID
             api_hash: Telegram API Hash
             session_path: Path to store session file
+            config: Optional Config object
         """
         self.api_id = api_id
         self.api_hash = api_hash
         self.session_path = session_path
+        self.config = config
         
         self.client: Optional[TelegramClient] = None
         self.is_connected = False
         self.is_authorized = False
         self.current_user: Optional[User] = None
         
-        # Callbacks
+        # Callbacks (signals simulation)
+        self.connection_status_changed = CallableSignal()
+        self.sync_completed = CallableSignal()
         self.on_connect_callback: Optional[Callable] = None
         self.on_disconnect_callback: Optional[Callable] = None
         self.on_new_message_callback: Optional[Callable] = None
+        
+        # Async loop for background tasks
+        self.loop: Optional[asyncio.AbstractEventLoop] = None
+        self._running = False
+
+
+class CallableSignal:
+    """Simple signal implementation using callables."""
+    
+    def __init__(self):
+        self._callbacks = []
+    
+    def connect(self, callback):
+        """Connect a callback to this signal."""
+        if callback not in self._callbacks:
+            self._callbacks.append(callback)
+    
+    def disconnect(self, callback):
+        """Disconnect a callback from this signal."""
+        if callback in self._callbacks:
+            self._callbacks.remove(callback)
+    
+    def emit(self, *args, **kwargs):
+        """Emit the signal with arguments."""
+        for callback in self._callbacks:
+            try:
+                callback(*args, **kwargs)
+            except Exception as e:
+                print(f"Signal callback error: {e}")
     
     async def connect(self) -> bool:
         """
@@ -58,6 +92,7 @@ class TelegramClientWrapper:
             
             await self.client.connect()
             self.is_connected = True
+            self.connection_status_changed.emit(True)
             
             if self.on_connect_callback:
                 self.on_connect_callback()
@@ -65,6 +100,7 @@ class TelegramClientWrapper:
             return True
         except Exception as e:
             print(f"Connection error: {e}")
+            self.connection_status_changed.emit(False)
             return False
     
     async def disconnect(self):
@@ -74,11 +110,50 @@ class TelegramClientWrapper:
                 await self.client.disconnect()
                 self.is_connected = False
                 self.is_authorized = False
+                self.connection_status_changed.emit(False)
                 
                 if self.on_disconnect_callback:
                     self.on_disconnect_callback()
         except Exception as e:
             print(f"Disconnect error: {e}")
+    
+    def start(self):
+        """Start the Telegram client in a background thread."""
+        import threading
+        
+        def run_async():
+            self.loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(self.loop)
+            self._running = True
+            
+            async def main():
+                await self._start_client()
+                # Keep running
+                while self._running:
+                    await asyncio.sleep(0.1)
+            
+            self.loop.run_until_complete(main())
+        
+        thread = threading.Thread(target=run_async, daemon=True)
+        thread.start()
+    
+    async def _start_client(self):
+        """Initialize and start the client."""
+        await self.connect()
+        if self.is_connected:
+            authorized = await self.is_user_authorized()
+            if authorized:
+                self.is_authorized = True
+                self.current_user = await self.client.get_me()
+                print(f"Logged in as: {self.current_user.first_name}")
+            else:
+                print("Not authorized - login required")
+    
+    def stop(self):
+        """Stop the client."""
+        self._running = False
+        if self.loop and self.loop.is_running():
+            self.loop.call_soon_threadsafe(self.loop.stop)
     
     async def is_user_authorized(self) -> bool:
         """Check if user is authorized."""
