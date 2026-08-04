@@ -214,6 +214,46 @@ class MainWindow(QMainWindow):
         self.file_manager.selection_changed.connect(self._on_selection_changed)
         self.file_manager.file_count_changed.connect(self._on_file_count_changed)
     
+    def _init_telegram_client(self):
+        """Initialize Telegram client with credentials from config."""
+        try:
+            from core.telegram_client import TelegramClientWrapper
+            
+            api_id, api_hash = self.config.get_api_credentials()
+            session_path = str(self.config.config_path.parent / 'telegram_session')
+            
+            self.telegram_client = TelegramClientWrapper(
+                session_name=session_path,
+                api_id=api_id,
+                api_hash=api_hash,
+                config=self.config
+            )
+            
+            # Connect signals
+            self.telegram_client.connection_status_changed.connect(self.update_connection_status)
+            self.telegram_client.sync_completed.connect(self._on_sync_completed)
+            
+            # Start client
+            self.telegram_client.start()
+            
+            self.activity_log.add_log("Telegram client initialized successfully", "info")
+            
+        except Exception as e:
+            self.activity_log.add_log(f"Failed to initialize Telegram client: {e}", "error")
+            QMessageBox.critical(
+                self,
+                "Error",
+                f"Failed to connect to Telegram: {str(e)}"
+            )
+    
+    def _on_sync_completed(self, files_count: int, folders_count: int):
+        """Handle sync completed signal."""
+        from datetime import datetime
+        timestamp = datetime.now().strftime("%H:%M:%S")
+        self.update_sync_status(timestamp)
+        self.file_manager.refresh()
+        self.activity_log.add_log(f"Sync completed: {files_count} files, {folders_count} folders", "success")
+    
     def _check_login(self):
         """Check if user is logged in."""
         # TODO: Implement actual login check
@@ -234,6 +274,10 @@ class MainWindow(QMainWindow):
         # Save settings to config
         for key, value in settings.items():
             self.config.set_value(key, value)
+        
+        # Initialize Telegram client if credentials are now available
+        if self.config.has_credentials() and self.telegram_client is None:
+            self._init_telegram_client()
     
     def _set_theme(self, theme: str):
         """Set application theme."""
